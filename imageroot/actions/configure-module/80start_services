@@ -11,6 +11,10 @@ exec 1>&2
 
 # If the control reaches this step, the service can be enabled and started
 
+# The SMTP smarthost settings are read at start: create the file even when the
+# cluster has no smarthost, so EnvironmentFile= never fails
+touch smarthost.env
 
+systemctl --user daemon-reload
 systemctl --user enable kickstart.service
 systemctl --user restart kickstart.service

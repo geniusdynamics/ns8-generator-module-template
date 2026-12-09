@@ -6,23 +6,33 @@
 #
 
 import json
-import sys
-import agent
 import os
+import sys
+
+import agent
 
 # Try to parse the stdin as JSON.
 # If parsing fails, output everything to stderr
-data = json.load(sys.stdin)
+json.load(sys.stdin)
 
-# This is specific to you module, so you need to change it accordingly.
+# This is specific to your module, so change it accordingly.
 
 
 def generate_random_password(length):
     # Generate random bytes and convert them to a hexadecimal string
-    random_bytes = os.urandom(length)
-    password = random_bytes.hex()
-    return password[:length]
+    return os.urandom(length).hex()[:length]
 
 
-# just before starting systemd unit
+# Idempotent secrets: read what exists, generate only what is missing, keep
+# them in a 0600 file (never in Redis), and load them in the units with
+# EnvironmentFile=%S/state/secrets.env
+secrets_file = "secrets.env"
+env = agent.read_envfile(secrets_file) if os.path.exists(secrets_file) else {}
+if "APP_SECRET_KEY" not in env:
+    env["APP_SECRET_KEY"] = generate_random_password(64)
+agent.write_envfile(secrets_file, env)
+os.chmod(secrets_file, 0o600)
+
+# Make sure everything is saved inside the environment file
+# just before starting the systemd unit
 # agent.dump_env()

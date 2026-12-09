@@ -19,6 +19,9 @@ configure_retval = agent.tasks.run(
     data={
         "host": renv["TRAEFIK_HOST"],
         "http2https": renv["TRAEFIK_HTTP2HTTPS"] == "True",
+        # The DNS name may not point to this node yet after a restore: do not
+        # request a certificate now, the administrator can enable it again.
+        "lets_encrypt": False,
     },
 )
 agent.assert_exp(
